@@ -1,125 +1,42 @@
 # UV Sterilization Robot
 
-An autonomous UV-C sterilization rover built on ESP32 with WiFi-based 
-control and real-time obstacle avoidance.
+A WiFi-controlled rover that carries a UV light to sterilize indoor floors. You drive it from a phone or laptop browser, or switch it to autonomous mode and it avoids obstacles on its own.
 
-![UV Robot](https://github.com/merpe24/uv-sterilization-robot/blob/main/IMG_3509.png)
+Course project for Sensors, Signaling, and Actuators for Robotics Projects, International School of Engineering, Chulalongkorn University.
 
----
+<p align="center">
+  <img src="IMG_3509.png" height="400" alt="The UV sterilization robot">
+  &nbsp;
+  <img src="ROBO%20UV.gif.gif" height="400" alt="The robot driving and avoiding obstacles">
+</p>
 
-## Overview
+**Demo video:** [YouTube](https://youtu.be/0Mvx4flVzoA)
 
-The UV Robot is a WiFi-controlled rover designed to perform UV-C light 
-sterilization of indoor spaces. It operates entirely through a browser-based 
-interface hosted on the ESP32 itself — no app installation required. Users 
-can control the robot from any smartphone or laptop connected to the robot's 
-WiFi access point.
+## How it works
 
-This project was built as part of the Sensors, Signaling, and Actuators for 
-Robotics Projects course at the International School of Engineering, 
-Chulalongkorn University.
+1. The ESP32 creates its own WiFi network (`UVRobot-AP`) and serves a control page at `192.168.4.1`, so no app is needed.
+2. **Manual mode:** direction buttons and a speed setting on the page drive two stepper motors through DRV8825 drivers.
+3. **Autonomous mode:** the robot polls a front ultrasonic sensor and two side proximity sensors. When anything comes within 20 cm, it stops and turns toward the side with more room. The manual buttons are disabled while this mode is on, so the two modes can't conflict.
+4. **Replay mode:** record a path while driving, and the robot repeats it.
+5. The UV module turns on during operation to sterilize the floor. In this prototype, blue LEDs stand in for UV-C.
 
----
+## Parts
 
-## Features
-
-- **Manual Mode** — Control the robot via directional buttons on a web 
-  browser with adjustable speed
-- **Autonomous Mode** — Real-time obstacle avoidance using ultrasonic and 
-  proximity sensor fusion
-- **Replay Mode** — Record a driven path and replay it autonomously
-- **Zero-install control interface** — Web server hosted directly on ESP32, 
-  accessible from any browser
-
----
-
-## Hardware
-
-| Component | Role |
+| Function | Components |
 |---|---|
-| ESP32 Microcontroller | Central processing unit + WiFi access point + web server |
-| DRV8825 Stepper Motor Drivers (x2) | Precise motor control for left and right wheels |
-| HC-SR04 Ultrasonic Sensor | Forward obstacle detection (2cm–400cm range) |
-| VCNL4040 Proximity Sensors (x2) | Left and right obstacle detection |
-| UV Light Module (simulated with blue LEDs) | UV-C sterilization payload |
+| Control, WiFi and web server | ESP32 |
+| Drive | 2 stepper motors, 2 DRV8825 drivers |
+| Obstacle sensing | HC-SR04 ultrasonic sensor (front), 2 VCNL4040 proximity sensors (left and right) |
+| Sterilization | UV module, simulated with blue LEDs |
+| Body and mounts | Designed in Fusion 360 |
 
----
+Software: C++ on the ESP32 Arduino framework, with an HTML/CSS/JavaScript control page.
 
-## System Architecture
+## Next steps
 
-The robot operates across 4 integrated subsystems:
-
-1. **ESP32 Web Server** — Creates a WiFi access point (`UVRobot-AP`) and 
-   hosts a single-page control interface at `192.168.4.1`
-2. **Motor Control** — Two stepper motors via DRV8825 drivers on GPIO pins 
-   18/19 (left) and 23/27 (right)
-3. **Sensor Array** — Continuous polling of 3 sensors to detect obstacles 
-   within 20cm threshold
-4. **UV Module** — Activated automatically during operation to sterilize 
-   the floor surface
-
----
-
-## How It Works
-
-### Autonomous Obstacle Avoidance
-The robot continuously polls all three sensors. When any sensor detects 
-an obstacle within 20cm, the robot stops and turns toward the direction 
-with greater clearance. This runs entirely on the ESP32 with no external 
-computation.
-
-### Web Interface
-The ESP32 hosts a responsive HTML/CSS/JS control page accessible from 
-any browser. The interface visually disables directional controls when 
-autonomous mode is active to prevent conflicting inputs.
-
----
-
-## Results
-
-- Manual mode executed directional commands with low latency over local WiFi
-- Autonomous obstacle avoidance was consistent across multiple test runs
-- Replay mode successfully reproduced recorded paths in real time
-- Web interface loaded correctly on Android, iOS, and laptop browsers
-
----
-
-## Demo
-
-▶️ [Watch the robot in action](https://youtu.be/0Mvx4flVzoA)
-
-![UV Robot Demo](https://github.com/merpe24/uv-sterilization-robot/blob/main/ROBO%20UV.gif.gif)
-
-## Limitations & Future Work
-
-- UV-C light was simulated with blue LEDs due to budget constraints — 
-  a real UV-C source can be connected via 12V power
-- Currently limited to flat indoor surfaces
-- Navigation is reactive (rule-based) — a future version could implement 
-  full coverage path planning using ROS 2 and SLAM
-- Sensor suite could be expanded with a camera for vision-based navigation
-
----
-
-## Built With
-
-- ESP32 Arduino Framework
-- HTML / CSS / JavaScript (web interface)
-- C++ (embedded control logic)
-
----
+- Replace the blue LEDs with a real 12 V UV-C light
+- Replace rule-based obstacle avoidance with full-coverage path planning using ROS 2 and SLAM
 
 ## Team
 
-Built by Group 7, ISE Chulalongkorn University  
-Course: Sensors, Signaling, and Actuators for Robotics Projects
-
----
-
-## What I Learned
-
-- Integrating multiple sensor types (ultrasonic + proximity) for robust 
-  obstacle detection
-- Hosting a functional web server on a microcontroller
-- Designing reactive autonomous behavior on resource-constrained hardware
-- Hardware assembly and circuit design for a complete mobile robot system
+Group 7, a team of 6. Pannavit Hurattanapirom designed the 3D CAD for the body and component mounts.
